@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sơ đồ Giải pháp Công nghệ — AMECC</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#f4f5f9;font-family:'Be Vietnam Pro',sans-serif;color:#111;min-height:100vh}
+.page{padding:24px 32px 36px;max-width:1480px;margin:0 auto}
+h1{font-size:22px;font-weight:800;text-align:center;letter-spacing:.06em;text-transform:uppercase;margin-bottom:20px}
+.card{background:#fff;border:1px solid #dce0ee;border-radius:12px;overflow:hidden}
+
+/* HEADER */
+.hrow{display:grid;grid-template-columns:170px 1fr 200px 1fr;border-bottom:2px solid #e4e8f4}
+.hcell{padding:9px 12px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#222;display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid #e4e8f4}
+.hcell:last-child{border-right:none}
+.hn{color:#fff;font-size:8px;padding:2px 7px;border-radius:10px;letter-spacing:.06em;font-weight:700;flex-shrink:0}
+
+/* MAIN GRID */
+.mgrid{display:grid;grid-template-columns:170px 1fr 200px 1fr;align-items:start;position:relative}
+.mcell{padding:14px 12px;border-right:1px solid #e4e8f4;position:relative}
+.mcell:last-child{border-right:none}
+
+#overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;overflow:visible}
+
+/* ZONE */
+.zone{border:1.5px dashed;border-radius:10px;padding:12px 10px}
+
+/* BOX */
+.bx{border:1.5px solid #f5a623;border-radius:8px;padding:8px 11px;background:#fff9f0;cursor:pointer;transition:all .14s;text-align:center;display:block;width:100%}
+.bx:hover{background:#fff0d0;transform:translateY(-1px);box-shadow:0 2px 8px rgba(245,166,35,.2)}
+.bx.active{border-color:#e8440a!important;background:#fff0d0!important;box-shadow:0 0 0 3px rgba(232,68,10,.12)!important}
+.bx.bl{border-color:#3d6ef5;background:#f0f4ff}.bx.bl:hover{background:#e8edff}
+.bx.gr{border-color:#2dc98a;background:#f0faf5}.bx.gr:hover{background:#e2f7ef}
+.bx.pu{border-color:#7c5cfc;background:#f8f5ff}.bx.pu:hover{background:#f0eaff}
+.bx.rd{border-color:#e84545;background:#fff5f5}.bx.rd:hover{background:#ffe8e8}
+.bn{font-size:11px;font-weight:600;color:#111;line-height:1.3}
+.bt{font-size:9.5px;font-weight:600;margin-top:2px}
+.bx.bl .bt{color:#3d6ef5}.bx.gr .bt{color:#1a9e6c}.bx.pu .bt{color:#5830d8}.bx.rd .bt{color:#c01010}
+.bx:not(.bl):not(.gr):not(.pu):not(.rd) .bt{color:#e8440a}
+.bs{font-size:9px;color:#999;margin-top:2px;line-height:1.3}
+
+/* SOURCE ROWS */
+.prow{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.prow:last-of-type{margin-bottom:0}
+.pico{font-size:18px;flex-shrink:0}
+.parr{flex:1;height:1px;background:#ccc;position:relative;min-width:8px}
+.parr::after{content:'▶';position:absolute;right:-5px;top:-6px;font-size:8px;color:#bbb}
+.sbox{border:1.5px solid #f5a623;border-radius:7px;padding:5px 8px;background:#fff9f0;font-size:10px;font-weight:600;cursor:pointer;transition:all .12s;text-align:center;flex-shrink:0;min-width:92px}
+.sbox:hover{background:#fff0d0;transform:translateY(-1px)}
+.sbox.active{border-color:#e8440a;background:#fff0d0;box-shadow:0 0 0 3px rgba(232,68,10,.12)}
+.stch{font-size:8.5px;font-weight:500;margin-top:1px}
+.blbl{font-size:9px;color:#bbb;text-align:center;margin-top:7px;font-style:italic}
+
+/* ARROWS inline */
+.harr{display:flex;align-items:center;gap:0}
+.hl{height:2px;background:#ddd;flex:1;position:relative;min-width:12px}
+.hl .pk{position:absolute;top:-3px;width:6px;height:6px;border-radius:50%;animation:pkH var(--d,2s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes pkH{0%{left:-3px;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 3px);opacity:0}}
+.hat{font-size:9px;color:#bbb;flex-shrink:0}
+.vc{display:flex;flex-direction:column;align-items:center}
+.vl{width:2px;background:#ddd;position:relative}
+.vl .pk{position:absolute;left:-3px;width:6px;height:6px;border-radius:50%;animation:pkV var(--d,2s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes pkV{0%{top:-3px;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:calc(100% - 3px);opacity:0}}
+.vt{font-size:10px;color:#bbb;text-align:center;line-height:1}
+
+/* COL2 internals */
+.c2top{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.c2bot{display:flex;gap:16px;margin-top:12px;align-items:flex-start}
+.c2bl{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.c2br{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.dp-ann{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
+.dp-lbl{font-size:9px;color:#3d6ef5;font-weight:600;white-space:nowrap;text-align:center}
+.dp-sub{font-size:8px;color:#aaa;white-space:nowrap}
+.etl-lbl{font-size:9px;color:#e8440a;font-weight:700;text-align:center}
+
+/* COL3 */
+.c3wrap{display:flex;flex-direction:column;gap:12px}
+.c3row{display:flex;align-items:center;gap:6px}
+
+/* COL4 REPORTS */
+.uc-group{border:1px solid #e4e8f4;border-radius:8px;overflow:hidden;margin-bottom:4px}
+.uc-head{padding:5px 9px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #e4e8f4}
+
+/* SOURCE CARDS (col1) */
+.src-card{border:1.5px solid #fde68a;border-radius:9px;padding:10px 11px;background:#fffef8;cursor:pointer;transition:all .14s;margin-bottom:9px}
+.src-card:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(245,166,35,.15)}
+.src-card.active{border-color:#e8440a;box-shadow:0 0 0 3px rgba(232,68,10,.1)}
+.src-head{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.src-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.src-name{font-size:12px;font-weight:700;color:#111;line-height:1.2}
+.src-sub{font-size:9px;color:#9aa3b8;margin-top:1px;font-weight:500}
+.src-desc{font-size:10.5px;color:#6b7280;line-height:1.5;margin-bottom:7px}
+.src-tags{display:flex;flex-wrap:wrap;gap:4px}
+.stag{font-size:9px;font-weight:600;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.stag-or{background:#fff3e0;color:#92400e;border:1px solid #fde68a}
+.stag-gr{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
+.stag-am{background:#fef9c3;color:#92400e;border:1px solid #fde68a}
+.stag-pu{background:#ede9fe;color:#6d28d9;border:1px solid #ddd6fe}
+.stag-rd{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+.stag-arr{background:#f3f4f6;color:#374151;border:1px solid #e5e7eb}
+
+/* REPORT GROUPS (col4) */
+.rpt-group{border:1.5px solid;border-radius:9px;padding:10px 10px 10px;margin-bottom:0}
+.rpt-ghead{font-size:10px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:8px;letter-spacing:.02em}
+.rpt-num{color:#fff;font-size:8px;padding:1px 6px;border-radius:8px;font-weight:700;letter-spacing:.04em;flex-shrink:0}
+.rpt-card{border:1px solid rgba(0,0,0,.07);border-radius:7px;padding:8px 10px;background:rgba(255,255,255,.7);cursor:pointer;transition:all .13s;margin-bottom:6px}
+.rpt-card:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.08);background:#fff}
+.rpt-card.active{box-shadow:0 0 0 2px rgba(0,0,0,.15);background:#fff}
+.rpt-name{font-size:11.5px;font-weight:700;color:#111;margin-bottom:3px;line-height:1.3}
+.rpt-desc{font-size:10px;color:#6b7280;line-height:1.45;margin-bottom:6px}
+.uc-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px}
+.uc-item{border:1px solid;border-radius:5px;padding:4px 7px;cursor:pointer;transition:all .12s}
+.uc-item:hover{transform:translateY(-1px)}
+.uc-item.active{box-shadow:0 0 0 2px}
+.uc-id{font-size:8px;font-weight:700;letter-spacing:.06em}
+.uc-name{font-size:10px;font-weight:600;color:#111;line-height:1.25;margin-top:1px}
+.g2 .uc-head{background:#fffbe8;color:#a06000}.g2 .uc-item{border-color:#f5c060;background:#fffef5}.g2 .uc-id{color:#a06000}
+.g2 .uc-item:hover{background:#fff8e0}.g2 .uc-item.active{box-shadow:0 0 0 2px #f5a623;background:#fff3cc}
+.g3 .uc-head{background:#e8f4ff;color:#1040a0}.g3 .uc-item{border-color:#90b8f0;background:#f5f9ff}.g3 .uc-id{color:#1040a0}
+.g3 .uc-item:hover{background:#e8f0ff}.g3 .uc-item.active{box-shadow:0 0 0 2px #3d6ef5;background:#dce8ff}
+.g4 .uc-head{background:#eef5e8;color:#1a6020}.g4 .uc-item{border-color:#80c880;background:#f5fbf0}.g4 .uc-id{color:#1a6020}
+.g4 .uc-item:hover{background:#e8f7e0}.g4 .uc-item.active{box-shadow:0 0 0 2px #2dc98a;background:#d8f2e8}
+.g5 .uc-head{background:#f0ecff;color:#4020a0}.g5 .uc-item{border-color:#b090f0;background:#f8f5ff}.g5 .uc-id{color:#4020a0}
+.g5 .uc-item:hover{background:#eee8ff}.g5 .uc-item.active{box-shadow:0 0 0 2px #7c5cfc;background:#e4dcff}
+.uc-adv{grid-column:1/-1}
+
+/* LEGEND */
+.legend{padding:8px 20px;background:#fafbfe;border-top:1px solid #eef0f8;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#555}
+
+/* DRAWER */
+.drawer{display:none;border-top:2px solid #f5a623;padding:16px 20px;background:#fffcf7;animation:su .16s ease}
+@keyframes su{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.dbadge{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:#fff3dc;color:#c06000;border:1px solid #f5c060;flex-shrink:0;margin-top:2px}
+.dname{font-size:16px;font-weight:700;color:#111;line-height:1.2}
+.dtech{font-size:11px;color:#888;margin-top:2px}
+.dclose{margin-left:auto;width:24px;height:24px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:#aaa;flex-shrink:0}
+.dclose:hover{background:#fee;color:#c00}
+.dbody{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dlbl{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ccc;margin-bottom:6px}
+.drow{display:flex;gap:5px;padding:3px 0;border-bottom:1px solid #f5f0e8}
+.drow:last-child{border-bottom:none}
+.ddot{width:4px;height:4px;border-radius:50%;background:#f5a623;flex-shrink:0;margin-top:4px}
+.dtext{font-size:11px;color:#555;line-height:1.5}
+
+/* ── TABS ── */
+.tabs{display:flex;justify-content:center;gap:6px;margin-bottom:18px}
+.tab{border:1px solid #dce0ee;background:#fff;color:#555;font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 18px;border-radius:9px;cursor:pointer;transition:all .14s;display:flex;align-items:center;gap:7px}
+.tab:hover{border-color:#c07010;color:#111}
+.tab.active{background:#111;color:#fff;border-color:#111}
+.tab .tdot{width:6px;height:6px;border-radius:50%;background:#f5a623}
+.tab.active .tdot{background:#f5a623}
+.panel{display:none}
+.panel.active{display:block}
+
+/* ── UPDATE PAGE ── */
+.up-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.up-title{font-size:15px;font-weight:800;letter-spacing:.02em}
+.up-title span{font-weight:500;color:#8a90a0;font-size:12px;letter-spacing:0}
+.up-legend{display:flex;gap:8px;flex-wrap:wrap}
+.up-chip{font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.04em}
+.k-new{background:#dcfce7;color:#15803d}
+.k-edit{background:#dbeafe;color:#1e40af}
+.k-del{background:#fee2e2;color:#b91c1c}
+.k-cust{background:#f0ecff;color:#5830d8}
+
+.meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.meta{flex:1;min-width:150px;border:1px solid #e4e8f4;border-radius:10px;padding:11px 14px;background:#fafbfe}
+.meta .ml{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#aab0c0;margin-bottom:4px}
+.meta .mv{font-size:14px;font-weight:700;color:#111}
+.meta .ms{font-size:10px;color:#8a90a0;margin-top:1px}
+
+.timeline{position:relative;padding-left:26px}
+.timeline::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:#e4e8f4}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-item::before{content:'';position:absolute;left:-22px;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid #f5a623}
+.tl-item.cust::before{border-color:#7c5cfc}
+.tl-date{font-size:10px;font-weight:700;color:#8a90a0;letter-spacing:.04em;margin-bottom:6px}
+.tl-card{border:1px solid #e4e8f4;border-radius:10px;overflow:hidden}
+.tl-top{display:flex;align-items:center;gap:9px;padding:9px 13px;background:#fafbfe;border-bottom:1px solid #eef0f8}
+.tl-ver{font-size:11px;font-weight:800;color:#111;background:#fff;border:1px solid #dce0ee;border-radius:6px;padding:2px 8px}
+.tl-by{font-size:10px;color:#8a90a0;margin-left:auto}
+.tl-list{list-style:none;padding:10px 13px;display:flex;flex-direction:column;gap:7px}
+.tl-list li{display:flex;gap:9px;align-items:flex-start;font-size:11.5px;color:#444;line-height:1.5}
+.tl-tag{font-size:8.5px;font-weight:700;padding:2px 7px;border-radius:5px;letter-spacing:.03em;flex-shrink:0;margin-top:1px;white-space:nowrap}
+
+.up-note{margin-top:18px;border:1px dashed #c9cde0;border-radius:10px;padding:12px 15px;background:#fafbfe;font-size:11px;color:#8a90a0;line-height:1.6}
+.up-note b{color:#555}
+
+/* ── PREP PAGE ── */
+.pp-q{margin-bottom:26px}
+.pp-qh{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.pp-qn{width:28px;height:28px;border-radius:8px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.pp-qt{font-size:14.5px;font-weight:700;line-height:1.35;padding-top:2px}
+.pp-tbl-wrap{overflow-x:auto;border:1px solid #e4e8f4;border-radius:10px}
+table.pp{border-collapse:collapse;width:100%;font-size:11.5px;min-width:720px}
+table.pp th{background:#fafbfe;text-align:left;padding:8px 10px;font-size:10px;font-weight:700;letter-spacing:.02em;color:#8a90a0;border-bottom:1px solid #e4e8f4;white-space:nowrap}
+table.pp td{padding:8px 10px;border-bottom:1px solid #eef0f8;vertical-align:top;line-height:1.5;color:#444}
+table.pp tr:last-child td{border-bottom:none}
+table.pp tr:hover td{background:#fafbfe}
+.lz{font-size:9px;font-weight:800;width:22px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.lz1{background:#2dc98a}.lz2{background:#3d6ef5}.lz3{background:#e8440a}.lz4{background:#f5a623}
+.yes{color:#15803d;font-weight:700}.no{color:#b91c1c;font-weight:700}.mid{color:#a06000;font-weight:700}
+.pp-note{border-left:3px solid #f5a623;background:#fff9f0;border-radius:0 8px 8px 0;padding:10px 13px;margin-top:12px;font-size:11.5px;color:#555;line-height:1.6}
+.pp-note b{color:#c06000}
+.pp-sub{font-size:12px;font-weight:700;color:#111;margin:14px 0 8px}
+.pp-open{border:1px dashed #c9cde0;background:#fafbfe;border-radius:10px;padding:12px 15px;font-size:11.5px;color:#555;line-height:1.6;margin-top:6px}
+.pp-open b{color:#111}
+.lzkey{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:10.5px;color:#8a90a0;align-items:center}
+.lzkey span{display:inline-flex;align-items:center;gap:5px}
+
+/* ── DATA FLOW PAGE ── */
+.fl-layer{border:1px solid #e4e8f4;border-radius:12px;padding:13px 15px}
+.fl-head{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.fl-tag{font-size:9px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:5px;color:#fff}
+.fl-title{font-size:13.5px;font-weight:700}
+.fl-sub{font-size:10.5px;color:#8a90a0;margin-left:auto;text-align:right}
+.fl-arrow{display:flex;justify-content:center;padding:4px 0;color:#c9cde0}
+.fl-grid{display:grid;gap:10px}
+.fg4{grid-template-columns:repeat(4,1fr)}.fg3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.fg4,.fg3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fg4,.fg3{grid-template-columns:1fr}}
+.fl-node{border:1px solid;border-radius:9px;padding:10px 11px}
+.fl-node .nh2{font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center;margin-bottom:5px}
+.fl-node .ns{font-size:9.5px;font-weight:500;opacity:.7;margin-top:1px}
+.fl-node ul{list-style:none;display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.fl-node li{font-size:10.5px;color:#555;line-height:1.4;padding-left:11px;position:relative}
+.fl-node li::before{content:'';position:absolute;left:2px;top:6px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.4}
+.fn-src{background:#fff9f0;border-color:#f5c060}.fn-src .nh2{color:#a06000}
+.fn-de{background:#f8f5ff;border-color:#ddd6fe}.fn-de .nh2{color:#5830d8}
+.fn-plan{background:#f0f4ff;border-color:#90b8f0}.fn-plan .nh2{color:#1040a0}
+.fn-mh{background:#fffbe8;border-color:#f5c060}.fn-mh .nh2{color:#a06000}
+.fl-pills{display:flex;flex-wrap:wrap;gap:6px}
+.fl-pill{font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid;white-space:nowrap}
+.fp-file{background:#fff9f0;border-color:#f5c060;color:#a06000}
+.fp-sys{background:#f0f4ff;border-color:#90b8f0;color:#1040a0}
+.fp-store{background:#f3f4f6;border-color:#d1d5db;color:#4b5563}
+.fl-ing{border:1px solid;border-radius:9px;padding:11px 13px}
+.fl-ing .it2{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.fl-ing .id2{font-size:10.5px;color:#555;line-height:1.45}
+.fi-a{background:#f0faf5;border-color:#80c880}.fi-a .it2{color:#1a6020}
+.fi-b{background:#fff9f0;border-color:#f5c060}.fi-b .it2{color:#a06000}
+.fi-c{background:#f0f4ff;border-color:#90b8f0}.fi-c .it2{color:#1040a0}
+.fl-out{border:1px solid;border-radius:8px;padding:9px 11px}
+.fl-out .ot2{font-size:11.5px;font-weight:700}.fl-out .oc2{font-size:10px;opacity:.7;margin-top:1px}
+.fl-master{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fl-mchip{font-size:10.5px;padding:3px 9px;border-radius:6px;background:#fff;border:1px solid #e4e8f4;color:#333}
+.fl-rule{border:1px dashed #90b8f0;background:#f0f4ff;border-radius:9px;padding:10px 13px}
+.fl-rule .rt2{font-size:11.5px;font-weight:700;color:#1040a0;margin-bottom:6px}
+.fl-rule code{font-family:monospace;font-size:10.5px;background:#fff;border:1px solid #cbd9f5;border-radius:4px;padding:1px 6px;color:#1040a0}
+
+/* ── QLDA DETAIL PAGE ── */
+.q-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.q-meta .m{flex:1;min-width:150px;background:#fafbfe;border:1px solid #e4e8f4;border-radius:10px;padding:11px 14px}
+.q-meta .ml{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9aa1ad}
+.q-meta .mv{font-size:15px;font-weight:800;color:#1F3864;margin-top:3px}
+.q-meta .ms{font-size:10px;color:#6b7280;margin-top:2px}
+.q-note{background:#fafbfe;border:1px solid #e4e8f4;border-radius:10px;padding:12px 15px;font-size:12px;color:#444;line-height:1.6;margin-bottom:20px}
+.q-sh{display:flex;align-items:center;gap:9px;margin:24px 0 12px}
+.q-sh .n{width:24px;height:24px;border-radius:7px;background:#1F3864;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.q-sh .t{font-size:15px;font-weight:700}
+.q-sh .x{font-size:11px;color:#9aa1ad;margin-left:4px}
+.q-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:#6b7280;margin-bottom:12px;align-items:center}
+.q-stat{font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:20px}
+.qs-ex{background:#fce4e4;color:#b91c1c}.qs-base{background:#e2efda;color:#15803d}.qs-part{background:#fff2cc;color:#a06000}
+.stage{display:flex;align-items:stretch;background:#fff;border:1px solid #e4e8f4;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.stage .roman{width:52px;flex-shrink:0;background:#1F3864;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.stage .roman small{font-size:8px;font-weight:600;opacity:.75;margin-top:2px}
+.stage .sbody{flex:1;padding:10px 13px}
+.stage .sst{font-size:13px;font-weight:700}
+.stage .units{font-size:11px;color:#6b7280;margin-top:2px}
+.stage .src{font-size:10.5px;color:#9aa1ad;margin-top:4px}
+.stage .side{width:200px;flex-shrink:0;border-left:1px solid #e4e8f4;padding:10px 12px;display:flex;flex-direction:column;gap:5px;justify-content:center}
+.stage .kpis{font-size:10px;font-weight:700;color:#1F3864}
+@media(max-width:720px){.stage{flex-wrap:wrap}.stage .side{width:100%;border-left:none;border-top:1px solid #e4e8f4}}
+.qtw{overflow-x:auto;border:1px solid #e4e8f4;border-radius:10px;margin-bottom:8px}
+table.qt{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff;min-width:640px}
+table.qt th{background:#eef1f7;color:#1F3864;text-align:left;padding:8px 10px;font-size:10px;font-weight:700;border-bottom:1px solid #e4e8f4;white-space:nowrap}
+table.qt td{padding:7px 10px;border-bottom:1px solid #eef0f5;vertical-align:top;line-height:1.45;color:#333}
+table.qt .grp{background:#1F3864;color:#fff;font-weight:800;font-size:11px}
+.qcode{font-family:monospace;font-weight:700;color:#1F3864}
+.lz{display:inline-block;width:18px;text-align:center;font-weight:800;font-size:9px;border-radius:4px;color:#fff}
+.l3b{background:#e8440a}.l4b{background:#f5a623}.l2b{background:#3d6ef5}.l1b{background:#2dc98a}
+.qpill{font-size:9.5px;font-weight:700;padding:1px 7px;border-radius:20px;white-space:nowrap}
+.qp-ex{background:#fce4e4;color:#b91c1c}.qp-base{background:#e2efda;color:#15803d}.qp-part{background:#fff2cc;color:#a06000}
+.qform{background:#fff;border:1px solid #e4e8f4;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.qform .fh{background:#eef1f7;padding:11px 15px;display:flex;align-items:center;gap:9px;border-bottom:1px solid #e4e8f4}
+.qform .fh .fn{width:24px;height:24px;border-radius:50%;background:#1F3864;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.qform .fh .ft{font-size:13.5px;font-weight:700}
+.qform .fh .unlock{margin-left:auto;font-size:10px;font-weight:700;color:#15803d;background:#e2efda;padding:3px 9px;border-radius:20px}
+.qform .fb{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:640px){.qform .fb{grid-template-columns:1fr}}
+.qfcol{padding:12px 15px}.qfcol+.qfcol{border-left:1px solid #e4e8f4}
+@media(max-width:640px){.qfcol+.qfcol{border-left:none;border-top:1px solid #e4e8f4}}
+.qfcol .cl{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9aa1ad;margin-bottom:6px}
+.qfcol ul{list-style:none;display:flex;flex-direction:column;gap:4px}
+.qfcol li{font-size:11.5px;color:#444;padding-left:12px;position:relative;line-height:1.4}
+.qfcol li::before{content:'';position:absolute;left:2px;top:6px;width:4px;height:4px;border-radius:50%;background:#1F3864;opacity:.4}
+.qchips{display:flex;flex-wrap:wrap;gap:5px}
+.qchip{font-size:10.5px;padding:3px 9px;border-radius:6px;background:#f1f4fa;border:1px solid #e4e8f4;color:#333}
+.road{position:relative;padding-left:30px}
+.road::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:#e4e8f4}
+.rstep{position:relative;background:#fff;border:1px solid #e4e8f4;border-radius:10px;padding:11px 14px;margin-bottom:10px}
+.rstep::before{content:'';position:absolute;left:-24px;top:14px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #1F3864}
+.rstep.q::before{border-color:#2dc98a}
+.rstep .sn{font-size:10px;font-weight:800;color:#9aa1ad;letter-spacing:.04em}
+.rstep .stt{font-size:13px;font-weight:700;margin:2px 0 3px}
+.rstep .sd{font-size:11.5px;color:#6b7280;line-height:1.5}
+.rstep .sk{margin-top:6px}
+.qtalk{background:#fff;border:1px solid #e4e8f4;border-left:3px solid #1F3864;border-radius:0 10px 10px 0;padding:11px 15px;margin-bottom:8px}
+.qtalk .tt{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.qtalk .td{font-size:11.5px;color:#6b7280;line-height:1.5}
+@media(max-width:640px){.erp-grid{grid-template-columns:1fr !important}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Sơ đồ Giải pháp Công nghệ — AMECC</h1>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('diagram',this)"><span class="tdot"></span>Sơ đồ giải pháp</button>
+  <button class="tab" onclick="showTab('flow',this)"><span class="tdot"></span>Data flow</button>
+  <button class="tab" onclick="showTab('qlda',this)"><span class="tdot"></span>Chi tiết QLDA</button>
+</div>
+
+<div id="panel-diagram" class="panel active">
+<div class="card">
+
+<div class="hrow">
+  <div class="hcell"><span class="hn" style="background:#c07010">1</span>SỐ HÓA</div>
+  <div class="hcell"><span class="hn" style="background:#2060c0">2</span>LƯU TRỮ</div>
+  <div class="hcell"><span class="hn" style="background:#5830d8">3</span>PHÂN PHỐI</div>
+  <div class="hcell"><span class="hn" style="background:#1a6a3a">4</span>GÓC NHÌN BÁO CÁO</div>
+</div>
+
+<div class="mgrid" id="mgrid">
+
+<svg id="overlay"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+
+<!-- ═══ COL 1 — NGUỒN ═══ -->
+<div class="mcell">
+<div class="zone" style="border-color:#f5c060;background:#fffdf4">
+
+  <div class="src-card" id="s-erp" onclick="pick('erp')">
+    <div class="src-head">
+      <div class="src-ico" style="background:#fff3e0;font-size:16px">🏭</div>
+      <div>
+        <div class="src-name">ERP Sản xuất</div>
+        <div class="src-sub">API / Batch</div>
+      </div>
+    </div>
+    <div class="src-tags">
+      <span class="stag stag-or">Sản lượng · KH</span>
+      <span class="stag stag-or">API / Batch</span>
+    </div>
+  </div>
+
+  <div class="src-card" id="s-base" onclick="pick('base')">
+    <div class="src-head">
+      <div class="src-ico" style="background:#f0fdf4;font-size:16px">🟢</div>
+      <div>
+        <div class="src-name">Base</div>
+        <div class="src-sub">Work+ · Workflow · Message</div>
+      </div>
+    </div>
+    <div class="src-tags">
+      <span class="stag stag-or">Workflow</span>
+      <span class="stag stag-or">Realtime</span>
+      <span class="stag stag-or">Alert</span>
+    </div>
+  </div>
+
+  <div class="src-card" style="margin-bottom:0" id="s-onedrive" onclick="pick('onedrive')">
+    <div class="src-head">
+      <div class="src-ico" style="background:#eff6ff;font-size:16px">☁️</div>
+      <div>
+        <div class="src-name">OneDrive</div>
+        <div class="src-sub">Excel · 5 file báo cáo · Vật tư</div>
+      </div>
+    </div>
+    <div class="src-tags">
+      <span class="stag stag-or">5 file SX</span>
+      <span class="stag stag-or">MCL vật tư</span>
+      <span class="stag stag-arr">→ ETL</span>
+    </div>
+  </div>
+
+  <div class="blbl" style="margin-top:10px">batch · realtime · API</div>
+</div>
+</div>
+
+<!-- ═══ COL 2 — LƯU TRỮ + GIÁM SÁT ═══ -->
+<div class="mcell" style="padding:0">
+<div class="zone" style="border-color:#90b8f0;background:#f4f8ff;border-radius:10px;padding:0;overflow:hidden">
+
+  <!-- MỤC 2: LƯU TRỮ -->
+  <div style="padding:14px 12px 12px;border-bottom:2px dashed #c8d8f0;background:#f4f8ff">
+    <div style="font-size:8px;font-weight:700;color:#2060c0;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:5px">
+      <span style="background:#2060c0;color:#fff;font-size:7px;padding:1px 6px;border-radius:8px">2</span>LƯU TRỮ
+    </div>
+
+    <div class="c2top">
+      <!-- DP1 label — pure text, no box -->
+      <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px">
+        <div style="font-size:9px;color:#3d6ef5;font-weight:600;white-space:nowrap">Data pipeline 1</div>
+        <div style="font-size:8px;color:#aaa;white-space:nowrap">ETL / Connector</div>
+        <div class="harr" style="width:44px;margin-top:3px"><div class="hl"><div class="pk" style="background:#3d6ef5;--d:1.8s;--dl:0"></div></div><div class="hat">▶</div></div>
+      </div>
+
+      <div style="flex-shrink:0">
+        <div style="font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#3d6ef5;text-align:center;margin-bottom:3px">Kho dữ liệu</div>
+        <div class="bx bl" id="b-lake" onclick="pick('lake')" style="width:96px">
+          <div class="bn" style="font-size:11px">Data Lake</div>
+        </div>
+      </div>
+
+      <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:18px">
+        <div class="etl-lbl">ETL</div>
+        <div class="harr" style="width:28px"><div class="hl" style="background:#f5c090"><div class="pk" style="background:#e8440a;--d:1.4s;--dl:0"></div></div><div class="hat" style="color:#e8440a">▶</div></div>
+      </div>
+
+      <div style="flex-shrink:0">
+        <div style="height:18px"></div>
+        <div class="bx bl" id="b-dwh" onclick="pick('dwh')" style="width:104px">
+          <div class="bn" style="font-size:11px">Data Warehouse</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DP2 — inline label flowing right to col3 -->
+    <div style="display:flex;align-items:center;gap:6px;margin-top:9px;padding:4px 8px;background:rgba(61,110,245,.05);border-radius:6px;border:1px dashed #c8d8f0">
+      <div style="font-size:9px;color:#3d6ef5;font-weight:600;white-space:nowrap">Data pipeline 2</div>
+      <div style="font-size:8px;color:#aaa;white-space:nowrap">Engine tính KPI</div>
+      <div style="flex:1;height:2px;background:#c8d8f0;position:relative;min-width:8px"><div class="pk" style="background:#3d6ef5;--d:2s;--dl:.3s"></div></div>
+      <div style="font-size:9px;color:#3d6ef5">▶</div>
+    </div>
+  </div>
+
+  <!-- MỤC 5: GIÁM SÁT HỆ THỐNG -->
+  <div style="padding:12px 12px 14px;background:#fffaf4">
+    <div style="font-size:8px;font-weight:700;color:#c07010;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:5px">
+      <span style="background:#c07010;color:#fff;font-size:7px;padding:1px 6px;border-radius:8px">5</span>GIÁM SÁT HỆ THỐNG
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:flex-start">
+
+      <!-- NHÁNH A: Monitoring → Mail + Base -->
+      <div style="display:flex;flex-direction:column;align-items:center;flex:1">
+        <div class="vc"><div class="vl" style="height:10px"><div class="pk" style="background:#3d6ef5;--d:2s;--dl:0"></div></div><div class="vt">▼</div></div>
+        <div class="bx" id="b-mon" onclick="pick('mon')" style="width:100%">
+          <div class="bn">Giám sát dữ liệu</div>
+          <div class="bt">Đơn vị đã gửi BC?</div>
+        </div>
+        <!-- DP3 label tinh tế -->
+        <div style="display:flex;flex-direction:column;align-items:center;margin:3px 0 2px">
+          <div style="font-size:8px;color:#3d6ef5;font-weight:600">Data pipeline 3</div>
+          <div style="font-size:7.5px;color:#aaa">Tự động hóa · alert</div>
+          <div class="vc" style="margin-top:2px"><div class="vl" style="height:7px"><div class="pk" style="background:#3d6ef5;--d:1.8s;--dl:.3s"></div></div><div class="vt" style="color:#3d6ef5">▼</div></div>
+        </div>
+        <!-- Mail + Base cùng hàng -->
+        <div style="display:flex;gap:5px;width:100%">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+            <div class="bx" id="b-mail" onclick="pick('mail')" style="width:100%">
+              <div class="bn" style="font-size:10px">Mail alerting</div>
+              <div class="bt">Digest · kỹ thuật</div>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+            <div class="bx" id="b-basealert" onclick="pick('basealert')" style="width:100%">
+              <div class="bn" style="font-size:10px">Base Message</div>
+              <div class="bt">Delay · Shortage</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NHÁNH B: Backlog + Power BI -->
+      <div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:100px">
+        <div class="vc"><div class="vl" style="height:10px"><div class="pk" style="background:#3d6ef5;--d:1.8s;--dl:.3s"></div></div><div class="vt" style="color:#3d6ef5">▼</div></div>
+        <div class="bx" id="b-backlog" onclick="pick('backlog')" style="width:100%">
+          <div class="bn" style="font-size:10px">Backlog / Retry</div>
+        </div>
+        <div class="vc"><div class="vl" style="height:6px"><div class="pk" style="background:#888;--d:2.2s;--dl:.5s"></div></div><div class="vt">▼</div></div>
+        <div class="bx rd" id="b-pbialert" onclick="pick('pbialert')" style="width:100%">
+          <div class="bn" style="font-size:10px">Report alerting</div>
+          <div class="bt">Power BI KPI</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══ COL 3 — DATA MARTS ═══ -->
+<div class="mcell">
+<div class="zone" style="border-color:#b090f0;background:#faf7ff">
+  <div style="font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#7c5cfc;text-align:center;margin-bottom:10px">Data Marts theo phòng ban</div>
+  <div class="c3wrap">
+    <div class="c3row"><div class="bx pu" id="b-mart1" onclick="pick('mart_pm')" style="flex:1"><div class="bn">Mart 1 — QLDA</div><div class="bt">CP · PT · PD</div></div></div>
+    <div class="c3row"><div class="bx pu" id="b-mart2" onclick="pick('mart_buy')" style="flex:1"><div class="bn">Mart 2 — Mua hàng</div><div class="bt">MC · BOM/PO</div></div></div>
+    <div class="c3row"><div class="bx pu" id="b-mart3" onclick="pick('mart_hr')" style="flex:1"><div class="bn">Mart 3 — Nhân sự</div><div class="bt">MP · PR</div></div></div>
+    <div class="c3row"><div class="bx pu" id="b-mart4" onclick="pick('mart_de')" style="flex:1"><div class="bn">Mart 4 — Thiết kế &amp; ĐH</div><div class="bt">DEC · AD</div></div></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ COL 4 — GÓC NHÌN BÁO CÁO ═══ -->
+<div class="mcell">
+<div class="zone" style="border-color:#80c880;background:#f4fbf7">
+<div style="display:flex;flex-direction:column;gap:8px">
+
+  <!-- 01 BAN QLDA -->
+  <div class="rpt-group" style="border-color:#bbf7d0;background:#f7fef9">
+    <div class="rpt-ghead" style="color:#15803d"><span class="rpt-num" style="background:#16a34a">01</span>Ban QLDA</div>
+    <div class="rpt-card" id="u-r1" onclick="pick('r1')">
+      <div class="rpt-name">Khối lượng &amp; Hoàn thành</div>
+      <div class="src-tags"><span class="stag stag-gr">CP</span><span class="stag stag-gr">18 KPI</span></div>
+    </div>
+    <div class="rpt-card" id="u-r2" onclick="pick('r2')">
+      <div class="rpt-name">Kế hoạch sản xuất</div>
+      <div class="src-tags"><span class="stag stag-gr">PT</span><span class="stag stag-gr">14 KPI</span></div>
+    </div>
+    <div class="rpt-card" id="u-r3" onclick="pick('r3')">
+      <div class="rpt-name">Nhân lực</div>
+      <div class="src-tags"><span class="stag stag-gr">MP</span><span class="stag stag-gr">13 KPI</span></div>
+    </div>
+    <div class="rpt-card" id="u-r4" onclick="pick('r4')">
+      <div class="rpt-name">Năng suất</div>
+      <div class="src-tags"><span class="stag stag-gr">PR</span><span class="stag stag-gr">4 KPI</span></div>
+    </div>
+    <div class="rpt-card" style="margin-bottom:0" id="u-r5" onclick="pick('r5')">
+      <div class="rpt-name">Tiến độ dự án</div>
+      <div class="src-tags"><span class="stag stag-gr">PD</span><span class="stag stag-gr">7 KPI</span></div>
+    </div>
+  </div>
+
+  <!-- 02 MUA HÀNG -->
+  <div class="rpt-group" style="border-color:#fde68a;background:#fffef8">
+    <div class="rpt-ghead" style="color:#92400e"><span class="rpt-num" style="background:#d97706">02</span>Phòng Mua hàng</div>
+    <div class="rpt-card" id="u-r6" onclick="pick('r6')">
+      <div class="rpt-name">Vật tư theo loại &amp; mã chi phí</div>
+      <div class="src-tags"><span class="stag stag-am">MC</span><span class="stag stag-am">5 KPI</span></div>
+    </div>
+    <div class="rpt-card" id="u-r7" onclick="pick('r7')">
+      <div class="rpt-name">Tình trạng giao hàng &amp; nghiệm thu</div>
+      <div class="src-tags"><span class="stag stag-am">MC</span><span class="stag stag-am">4 KPI</span></div>
+    </div>
+    <div class="rpt-card" style="margin-bottom:0" id="u-r9" onclick="pick('r9')">
+      <div class="rpt-name">Gap BOM / PO / MPR / Tồn kho</div>
+      <div class="src-tags"><span class="stag stag-am">MC</span><span class="stag stag-am">6 KPI</span></div>
+    </div>
+  </div>
+
+  <!-- 03 NHÂN SỰ -->
+  <div class="rpt-group" style="border-color:#ddd6fe;background:#fbf9ff">
+    <div class="rpt-ghead" style="color:#6d28d9"><span class="rpt-num" style="background:#7c3aed">03</span>Nhân sự</div>
+    <div class="rpt-card" id="u-r10" onclick="pick('r10')">
+      <div class="rpt-name">Nhân lực theo đơn vị &amp; công đoạn</div>
+      <div class="src-tags"><span class="stag stag-pu">MP</span><span class="stag stag-pu">5 KPI</span></div>
+    </div>
+    <div class="rpt-card" style="margin-bottom:0" id="u-r12" onclick="pick('r12')">
+      <div class="rpt-name">Năng suất Tấn/người/tháng</div>
+      <div class="src-tags"><span class="stag stag-pu">PR</span><span class="stag stag-pu">4 KPI</span></div>
+    </div>
+  </div>
+
+  <!-- 04 THIẾT KẾ -->
+  <div class="rpt-group" style="border-color:#fecaca;background:#fff9f9">
+    <div class="rpt-ghead" style="color:#b91c1c"><span class="rpt-num" style="background:#dc2626">04</span>Thiết kế &amp; Điều hành</div>
+    <div class="rpt-card" id="u-r13" onclick="pick('r13')">
+      <div class="rpt-name">Tiến độ DEC (HC / CHC)</div>
+      <div class="src-tags"><span class="stag stag-rd">AD</span><span class="stag stag-rd">3 KPI</span></div>
+    </div>
+    <div class="rpt-card" style="margin-bottom:0" id="u-r15" onclick="pick('r15')">
+      <div class="rpt-name">Dashboard tổng quan lãnh đạo</div>
+      <div class="src-tags"><span class="stag stag-rd">AD</span><span class="stag stag-rd">7 KPI</span></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:9px;color:#bbb;margin-top:2px">4 phòng ban · 76 KPI · 7 nhóm chỉ số</div>
+</div>
+</div>
+</div>
+
+</div><!-- /mgrid -->
+
+<!-- LEGEND -->
+<div class="legend">
+  <span style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#aaa">Chú thích</span>
+  <div class="leg-item">
+    <div style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid #c8d8f0;border-radius:4px;background:#f0f4ff"><span style="font-size:9px;color:#3d6ef5;font-weight:600">Data pipeline n</span></div>
+    = luồng dữ liệu tự động (ETL / Engine)
+  </div>
+  <div class="leg-item">
+    <span style="font-size:9px;color:#e8440a;font-weight:700;padding:2px 6px;border:1px solid #f5c090;border-radius:3px;background:#fff8f0">ETL</span>
+    = transform Lake → Warehouse
+  </div>
+  <div class="leg-item">
+    <span style="padding:2px 6px;border:1px solid #f5c060;border-radius:3px;background:#fff3dc;font-size:9px;color:#a06000;font-weight:700">V1–V15</span>
+    = góc nhìn báo cáo · click để xem chi tiết
+  </div>
+  <span style="margin-left:auto;font-size:10px;color:#bbb;font-style:italic">Base × AMECC · 2026</span>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="dhead">
+    <div class="dbadge" id="db"></div>
+    <div><div class="dname" id="dn"></div><div class="dtech" id="dt"></div></div>
+    <div class="dclose" onclick="close_()">✕</div>
+  </div>
+  <div class="dbody" id="dd"></div>
+</div>
+
+</div><!-- /card -->
+</div><!-- /panel-diagram -->
+
+<div id="panel-flow" class="panel">
+  <div class="up-head">
+    <div class="up-title">Data flow nghiệp vụ <span>· từ hiện trường sản xuất → Base → báo cáo quản trị</span></div>
+  </div>
+
+  <!-- TẦNG 1 -->
+  <div class="fl-layer">
+    <div class="fl-head"><span class="fl-tag" style="background:#c07010">TẦNG 1 · NGUỒN</span><span class="fl-title">Nơi dữ liệu phát sinh — bộ phận & quy trình</span><span class="fl-sub">Ai tạo số liệu, trong quy trình nào</span></div>
+    <div class="fl-grid fg4">
+      <div class="fl-node fn-src"><div class="nh2">🏭 16 Đơn vị SX<div class="ns">FAC/AMC/AMD/GRT/PMC/WTC/IRB/PAC/MCC…</div></div><ul><li>Báo cáo sản lượng ngày (10:00)</li><li>Báo cáo nhân lực ngày (10:00)</li><li>KL công đoạn I→IX · OT ca1/ca2</li></ul></div>
+      <div class="fl-node fn-de"><div class="nh2">📐 Ban Thiết kế (DEC)</div><ul><li>Shop DWG · Cutting Plan</li><li>BOM theo dự án</li><li>Tiêu chuẩn VT (ASTM/JIS/DIN)</li></ul></div>
+      <div class="fl-node fn-plan"><div class="nh2">📋 Planning / PMBs / QLDA</div><ul><li>Target · Workload · Feasibility</li><li>KH ngày/tuần: Cut/Fab/Paint/Delivery</li><li>Tổng hợp Completed & Manpower</li></ul></div>
+      <div class="fl-node fn-mh"><div class="nh2">🛒 Phòng Mua hàng</div><ul><li>MPR → PO → giao → nghiệm thu</li><li>Tồn kho · đã cắt/chưa cắt/thiếu</li><li>Mã chi phí C1–C11 · PIC</li></ul></div>
+    </div>
+  </div>
+  <div class="fl-arrow"><svg width="14" height="20" viewBox="0 0 14 20"><line x1="7" y1="0" x2="7" y2="14" stroke="#c9cde0" stroke-width="1.5"/><polyline points="2,11 7,18 12,11" fill="none" stroke="#c9cde0" stroke-width="1.5"/></svg></div>
+
+  <!-- TẦNG 2 -->
+  <div class="fl-layer">
+    <div class="fl-head"><span class="fl-tag" style="background:#2060c0">TẦNG 2 · LƯU TRỮ</span><span class="fl-title">Nơi số liệu đang nằm hiện tại</span><span class="fl-sub">5 file Excel là trục chính</span></div>
+    <div class="fl-pills">
+      <span class="fl-pill fp-file">📄 Production Target (Rev.03 + RP)</span>
+      <span class="fl-pill fp-file">📄 Completed Weight 2026</span>
+      <span class="fl-pill fp-file">📄 Manpower Report 2026</span>
+      <span class="fl-pill fp-file">📄 Material Control List</span>
+      <span class="fl-pill fp-sys">🧩 Base (Work+ / Workflow)</span>
+      <span class="fl-pill fp-sys">🗄 ERP sản xuất</span>
+      <span class="fl-pill fp-sys">📊 Power BI</span>
+      <span class="fl-pill fp-store">☁ OneDrive / Google Sheet</span>
+    </div>
+  </div>
+  <div class="fl-arrow"><svg width="14" height="20" viewBox="0 0 14 20"><line x1="7" y1="0" x2="7" y2="14" stroke="#c9cde0" stroke-width="1.5"/><polyline points="2,11 7,18 12,11" fill="none" stroke="#c9cde0" stroke-width="1.5"/></svg></div>
+
+  <!-- TẦNG 3 -->
+  <div class="fl-layer">
+    <div class="fl-head"><span class="fl-tag" style="background:#1a6a3a">TẦNG 3 · THU THẬP</span><span class="fl-title">3 cơ chế đưa dữ liệu vào Base</span><span class="fl-sub">Chọn theo từng nguồn</span></div>
+    <div class="fl-grid fg3">
+      <div class="fl-ing fi-a"><div class="it2">🔌 API / CSDL</div><div class="id2">Nguồn có API: Workflow/Service, Power BI, ERP, OneDrive. Đồng bộ tự động, real-time. Cần: tài liệu API từng phần mềm.</div></div>
+      <div class="fl-ing fi-b"><div class="it2">📥 Import file định kỳ</div><div class="id2">5 file Excel tổng hợp. Chạy theo nhịp hiện tại — cut-off 17:30/ngày. Cần: cố định template & vị trí ô.</div></div>
+      <div class="fl-ing fi-c"><div class="it2">📝 Nhập trực tiếp Base</div><div class="id2">Đơn vị SX nhập sản lượng/nhân lực qua Form Base thay Excel. Kiểm soát deadline 10:00 tự động. Giá trị: dữ liệu sạch từ gốc.</div></div>
+    </div>
+  </div>
+  <div class="fl-arrow"><svg width="14" height="20" viewBox="0 0 14 20"><line x1="7" y1="0" x2="7" y2="14" stroke="#c9cde0" stroke-width="1.5"/><polyline points="2,11 7,18 12,11" fill="none" stroke="#c9cde0" stroke-width="1.5"/></svg></div>
+
+  <!-- TẦNG 4 -->
+  <div class="fl-layer">
+    <div class="fl-head"><span class="fl-tag" style="background:#5830d8">TẦNG 4 · CHUẨN HÓA</span><span class="fl-title">Data model dùng chung + business rules</span><span class="fl-sub">Nơi số liệu "khớp" giữa các phòng</span></div>
+    <div class="fl-grid fg3" style="grid-template-columns:1.2fr 1fr">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#8a90a0;margin-bottom:7px">🔑 Master data — mã chuẩn dùng chung</div>
+        <div class="fl-master">
+          <span class="fl-mchip">Project code · 70+</span><span class="fl-mchip">Đơn vị SX · 16</span><span class="fl-mchip">Công đoạn · I→IX</span><span class="fl-mchip">Mã VT · MMS/ACS/PFM…</span><span class="fl-mchip">Mã chi phí · C1–C11</span><span class="fl-mchip">PIC</span>
+        </div>
+      </div>
+      <div class="fl-rule">
+        <div class="rt2">⚙ Business rules (có sẵn trong file)</div>
+        <div style="font-size:10.5px;color:#555;display:flex;flex-direction:column;gap:5px">
+          <div>Equivalent: <code>Cut .15 · BH .10 · Fab .45 · Trial .10</code></div>
+          <div>Thiếu VT: <code>Shortage = BOM − Tồn − Đã mua</code></div>
+          <div>Tiến độ: <code>%HT = Completed / BOM × 100</code></div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:10.5px;color:#8a90a0;margin-top:9px">→ Tính <b>76 KPI / 7 nhóm</b> · góc nhìn: thời gian · đơn vị · công đoạn · dự án · nhân lực · vật tư.</div>
+  </div>
+  <div class="fl-arrow"><svg width="14" height="20" viewBox="0 0 14 20"><line x1="7" y1="0" x2="7" y2="14" stroke="#c9cde0" stroke-width="1.5"/><polyline points="2,11 7,18 12,11" fill="none" stroke="#c9cde0" stroke-width="1.5"/></svg></div>
+
+  <!-- TẦNG 5 -->
+  <div class="fl-layer">
+    <div class="fl-head"><span class="fl-tag" style="background:#1a6a3a">TẦNG 5 · OUTPUT</span><span class="fl-title">Báo cáo & Dashboard trên Base</span><span class="fl-sub">Cập nhật hàng ngày / real-time</span></div>
+    <div class="fl-grid fg4">
+      <div class="fl-out" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af"><div class="ot2">📦 Sản lượng & HT</div><div class="oc2">18 KPI</div></div>
+      <div class="fl-out" style="background:#faf5ff;border-color:#e9d5ff;color:#6b21a8"><div class="ot2">👷 Nhân lực</div><div class="oc2">11 KPI</div></div>
+      <div class="fl-out" style="background:#f0fdf4;border-color:#bbf7d0;color:#15803d"><div class="ot2">📈 Năng suất</div><div class="oc2">4 KPI</div></div>
+      <div class="fl-out" style="background:#fffbeb;border-color:#fde68a;color:#92400e"><div class="ot2">🗓 Kế hoạch SX</div><div class="oc2">14 KPI</div></div>
+      <div class="fl-out" style="background:#fefce8;border-color:#fde68a;color:#713f12"><div class="ot2">🧱 Vật tư</div><div class="oc2">15 KPI</div></div>
+      <div class="fl-out" style="background:#f0fdfa;border-color:#ccfbf1;color:#115e59"><div class="ot2">🎯 Tiến độ dự án</div><div class="oc2">7 KPI</div></div>
+      <div class="fl-out" style="background:#f3f4f6;border-color:#e5e7eb;color:#4b5563"><div class="ot2">⚙ Hành chính</div><div class="oc2">7 KPI</div></div>
+      <div class="fl-out" style="background:#fff;border-color:#e4e8f4;color:#555"><div class="ot2">🔔 Cảnh báo</div><div class="oc2">Delay/Shortage/lũy kế</div></div>
+    </div>
+    <div style="font-size:10.5px;color:#8a90a0;margin-top:9px">Người xem: Ban lãnh đạo · Thiết kế (DEC) · PMB · PDM · Mua hàng</div>
+  </div>
+
+  <!-- MAPPING -->
+  <div class="pp-sub" style="margin-top:24px;font-size:13px">Bảng mapping: input → nguồn → cơ chế lấy</div>
+  <div class="pp-tbl-wrap">
+    <table class="pp">
+      <thead><tr><th>Nhóm input</th><th>Bộ phận nguồn</th><th>Quy trình</th><th>File / hệ thống</th><th>Cơ chế lấy</th></tr></thead>
+      <tbody>
+        <tr><td>KL hoàn thành công đoạn & đơn vị</td><td>16 đơn vị SX → PMBs</td><td>Báo cáo sản lượng ngày (10:00)</td><td>Excel · Completed Weight</td><td>Import file · → Form Base</td></tr>
+        <tr><td>Nhân lực TT/GT theo tổ nghề · OT</td><td>16 đơn vị SX</td><td>Báo cáo nhân lực ngày (10:00)</td><td>Excel · Manpower</td><td>Import file · → Form Base</td></tr>
+        <tr><td>Target · Workload · Feasibility · KH ngày/tuần</td><td>Planning / QLDA</td><td>Lập KH tháng · Gantt</td><td>Excel · Production Target Rev.03 + RP</td><td>Import file</td></tr>
+        <tr><td>BOM theo dự án</td><td>Ban Thiết kế (DEC)</td><td>Xuất BOM từ bản vẽ</td><td>MCL / Workflow DEC</td><td>API Workflow / Import</td></tr>
+        <tr><td>PO · MPR · đã mua · tồn kho · nghiệm thu</td><td>Phòng Mua hàng</td><td>MPR → PO → nhập kho</td><td>Excel · Material Control List</td><td>Import file / Form</td></tr>
+        <tr><td>Doanh thu tháng</td><td>Kế toán / Điều hành</td><td>Nghiệp vụ ERP sản xuất</td><td>ERP sản xuất</td><td>Connector API (cần xác nhận nguồn)</td></tr>
+        <tr><td>% HT · lũy kế · năng suất (derived)</td><td><i>(hệ tự tính)</i></td><td>Tính từ input</td><td>Warehouse</td><td>Không nhập — tính tại DWH</td></tr>
+        <tr><td>Master data (mã & hệ số)</td><td>QLDA + Mua hàng</td><td>Thiết lập 1 lần</td><td>Excel · Code / Rule / Process</td><td>Cấu hình trong Base</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div><!-- /panel-flow -->
+
+<div id="panel-qlda" class="panel">
+  <div class="up-head">
+    <div class="up-title">Chi tiết — Ban QLDA / Khối Sản xuất <span>· ~59/76 KPI</span></div>
+  </div>
+  <div class="q-meta">
+    <div class="m"><div class="ml">KPI thuộc QLDA</div><div class="mv">~59 / 76</div><div class="ms">CP 18 · MP 11 · PR 4 · PT 14 · PD 7 (+AD 5)</div></div>
+    <div class="m"><div class="ml">File nguồn</div><div class="mv">3 file Excel</div><div class="ms">Production Target (Rev.03+RP) · Completed · Manpower</div></div>
+    <div class="m"><div class="ml">Công đoạn</div><div class="mv">9 (I→IX)</div><div class="ms">16 đơn vị sản xuất</div></div>
+    <div class="m"><div class="ml">Nhịp báo cáo</div><div class="mv">Hàng ngày</div><div class="ms">Nộp 10:00 · chốt 17:30</div></div>
+  </div>
+  <div class="q-note"><b>Vấn đề cốt lõi:</b> quy trình QLDA đã lên Base đều là <b>cửa phê duyệt</b> (dự toán, tiến độ, work order). Còn khối <b>thu thập số liệu vận hành hàng ngày</b> (sản lượng, nhân lực, kế hoạch ngày/tuần) — nuôi <b>~50+/59 KPI</b> — vẫn <b>Excel thủ công</b>. Số hóa phần input gốc này thì dashboard mới tự chảy.</div>
+
+  <!-- ERP -->
+  <div class="q-sh"><div class="n" style="width:auto;padding:0 9px;font-size:11px">ERP</div><div class="t">ERP sản xuất trong khối QLDA sẽ làm gì?</div></div>
+  <div class="q-note" style="margin-bottom:12px">ERP sản xuất là 1 trong 3 nguồn (cùng Base và Excel/OneDrive). Trong phạm vi QLDA, nó cung cấp <b>lớp "đầu vào lõi" (đơn hàng · kế hoạch · mã dự án)</b> — <b>không</b> thay thế các form vận hành hàng ngày.</div>
+  <div class="qtw"><table class="qt">
+    <thead><tr><th>ERP sản xuất cung cấp</th><th>Dùng cho (trong QLDA)</th><th style="text-align:center">Trạng thái</th></tr></thead>
+    <tbody>
+      <tr><td>Danh mục đơn hàng / hợp đồng → <b>mã dự án</b></td><td>Chuẩn hóa Project code, đồng bộ giữa Completed · Manpower · Target (master)</td><td style="text-align:center"><span class="qpill qp-part">cần xác nhận API</span></td></tr>
+      <tr><td>Kế hoạch tổng / đơn hàng sản xuất</td><td>Khung dự án đối chiếu Production Target (PT) · phân rã xuống kế hoạch ngày/tuần</td><td style="text-align:center"><span class="qpill qp-part">cần xác nhận</span></td></tr>
+      <tr><td>Sản lượng ở mức đơn hàng (nếu ERP có ghi)</td><td>Cross-check tổng với Completed (CP) — <b>không</b> thay báo cáo ngày</td><td style="text-align:center"><span class="qpill qp-part">cần xác nhận</span></td></tr>
+      <tr><td>Doanh thu (nếu ERP sản xuất có module này)</td><td>Báo cáo Ban lãnh đạo — <i>ngoài 59 KPI của QLDA</i></td><td style="text-align:center"><span class="qpill qp-ex">chưa chắc có</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px" class="erp-grid">
+    <div style="background:#e2efda;border:1px solid #bcd9a8;border-radius:10px;padding:12px 14px">
+      <div style="font-size:11px;font-weight:800;color:#15803d;margin-bottom:7px">✅ ERP sản xuất LÀM</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#333">
+        <li>• Cấp master đơn hàng / dự án / mã hàng</li>
+        <li>• Cung cấp kế hoạch & đơn hàng lõi</li>
+        <li>• Đồng bộ mã dự án giữa các nguồn</li>
+        <li>• Feed vào Data Warehouse qua API / batch</li>
+      </ul>
+    </div>
+    <div style="background:#fce4e4;border:1px solid #f0b8b8;border-radius:10px;padding:12px 14px">
+      <div style="font-size:11px;font-weight:800;color:#b91c1c;margin-bottom:7px">⛔ ERP sản xuất KHÔNG làm</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#333">
+        <li>• Không chứa sản lượng ngày theo công đoạn (Lớp 3) → vẫn cần Form A</li>
+        <li>• Không chứa nhân lực ngày theo tổ nghề → vẫn cần Form B</li>
+        <li>• Không thay cửa phê duyệt của Base</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="q-note" style="border-left:3px solid #1F3864;background:#eef1f7;margin-bottom:12px"><b>Thông điệp chốt:</b> ERP sản xuất = <b>xương sống đơn hàng/kế hoạch</b>; Form Base = <b>số liệu vận hành thực tế hàng ngày</b>; Data Warehouse gộp 2 nguồn để tính 59 KPI. <b>ERP không thay được 2 form gốc</b> (sản lượng + nhân lực ngày).</div>
+  <div style="font-size:11px;color:#6b7280;margin-bottom:6px"><b>Cần hỏi khách:</b> ERP sản xuất cụ thể có module/trường gì (sản lượng? kế hoạch? doanh thu?) · có API/CSDL mở không · ai sở hữu · tần suất cập nhật.</div>
+
+  <!-- 9 công đoạn -->
+  <div class="q-sh"><div class="n">A</div><div class="t">Dòng chảy 9 công đoạn — đơn vị · KPI · nguồn</div><div class="x">Tấn (Net)</div></div>
+  <div class="q-legend">
+    <span><span class="q-stat qs-ex">Excel tay</span> chưa số hóa</span>
+    <span><span class="q-stat qs-part">một phần</span> có mốc Base</span>
+    <span><span class="q-stat qs-base">trên Base</span> đã chảy từ Base</span>
+  </div>
+  <div class="stage"><div class="roman">I<small>TK</small></div><div class="sbody"><div class="sst">Thiết kế / Cutting Plan</div><div class="units">DEC · MCC</div><div class="src">Production Target · Completed (CP)</div></div><div class="side"><div class="kpis">CP-01</div><span class="q-stat qs-ex">Excel tay</span></div></div>
+  <div class="stage"><div class="roman">II<small>Cắt</small></div><div class="sbody"><div class="sst">Pha cắt + Tổ hợp dầm</div><div class="units">Cắt: MCC, FAC3, AMC-GT · BU: WTC, FAC2, PMC</div><div class="src">Completed 3.Detail · Target (PT-05/06/09)</div></div><div class="side"><div class="kpis">CP-02/03 · PT-05/06/09</div><span class="q-stat qs-ex">Excel tay</span></div></div>
+  <div class="stage"><div class="roman">III<small>GC</small></div><div class="sbody"><div class="sst">Gia công chế tạo</div><div class="units">FAC1/2/3, AMC1/2, AMD, GRT, AMC-GT, PMC, thầu phụ</div><div class="src">Completed 3.Detail · Shopout · WO Issued</div></div><div class="side"><div class="kpis">CP-04/18 · PD-02 · PT-07/10</div><span class="q-stat qs-part">một phần (WO)</span></div></div>
+  <div class="stage"><div class="roman">IV<small>Sơn</small></div><div class="sbody"><div class="sst">Sơn & Làm sạch</div><div class="units">PAC, Trường An, AMC-GT</div><div class="src">Completed · Painting Chart PT-12</div></div><div class="side"><div class="kpis">CP-05 · PT-12</div><span class="q-stat qs-ex">Excel tay</span></div></div>
+  <div class="stage"><div class="roman">V<small>Mạ</small></div><div class="sbody"><div class="sst">Mạ kẽm</div><div class="units">AMC-GT</div><div class="src">Completed (CP) · hiện = 0</div></div><div class="side"><div class="kpis">CP-06</div><span class="q-stat qs-ex">Excel tay</span></div></div>
+  <div class="stage"><div class="roman">VI<small>BÔ</small></div><div class="sbody"><div class="sst">Bảo ôn / Đổ bê tông</div><div class="units">IRB · Trường An</div><div class="src">Completed (CP)</div></div><div class="side"><div class="kpis">CP-07 · CP-09</div><span class="q-stat qs-ex">Excel tay</span></div></div>
+  <div class="stage"><div class="roman">VII<small>ĐK</small></div><div class="sbody"><div class="sst">Đóng kiện</div><div class="units">PAC, Trường An/SANKYU, AMC-GT, AMD/AMC1</div><div class="src">Completed (CP)</div></div><div class="side"><div class="kpis">CP-10</div><span class="q-stat qs-ex">Excel tay</span></div></div>
+  <div class="stage"><div class="roman">VIII<small>Giao</small></div><div class="sbody"><div class="sst">Giao hàng</div><div class="units">PAC, AMC-GT, Trường An</div><div class="src">Completed · PT-11 · PD-06</div></div><div class="side"><div class="kpis">CP-11 · PT-11 · PD-06</div><span class="q-stat qs-part">một phần</span></div></div>
+  <div class="stage"><div class="roman">IX<small>Lắp</small></div><div class="sbody"><div class="sst">Lắp thử & Dựng</div><div class="units">AMD, AMC1, AMC2, FAC1, FAC2</div><div class="src">Completed (CP)</div></div><div class="side"><div class="kpis">CP-08</div><span class="q-stat qs-ex">Excel tay</span></div></div>
+
+  <!-- Chi tiết KPI -->
+  <div class="q-sh"><div class="n">B</div><div class="t">Chi tiết ~59 KPI — nguồn · lớp · hiện trạng</div></div>
+  <div class="q-legend"><span><b>Lớp:</b></span><span><span class="lz l1b">1</span> Master</span><span><span class="lz l2b">2</span> Kế hoạch</span><span><span class="lz l3b">3</span> Phát sinh</span><span><span class="lz l4b">4</span> Tính toán</span></div>
+  <div class="qtw"><table class="qt">
+    <thead><tr><th>Mã</th><th>KPI</th><th>Nguồn (file · sheet)</th><th style="text-align:center">Lớp</th><th>Hiện trạng</th></tr></thead>
+    <tbody>
+      <tr><td colspan="5" class="grp">📦 CP · Sản lượng & Hoàn thành (18)</td></tr>
+      <tr><td class="qcode">CP-01→11</td><td>KL hoàn thành từng công đoạn</td><td>Completed · 3.Detail</td><td style="text-align:center"><span class="lz l3b">3</span></td><td><span class="qpill qp-ex">Excel tay</span></td></tr>
+      <tr><td class="qcode">CP-12→14</td><td>% HT vs Target/Workload/Feasibility</td><td>Completed · 1.Completed</td><td style="text-align:center"><span class="lz l4b">4</span></td><td><span class="qpill qp-ex">tính từ Excel</span></td></tr>
+      <tr><td class="qcode">CP-15→17</td><td>Lũy kế tuần/tháng · NS Equivalent</td><td>Completed + Rule</td><td style="text-align:center"><span class="lz l4b">4</span></td><td><span class="qpill qp-ex">tính từ Excel</span></td></tr>
+      <tr><td class="qcode">CP-18</td><td>Shopout — KL giao nội bộ</td><td>Completed / Target</td><td style="text-align:center"><span class="lz l3b">3</span></td><td><span class="qpill qp-ex">Excel tay</span></td></tr>
+      <tr><td colspan="5" class="grp">👷 MP · Nhân lực (11)</td></tr>
+      <tr><td class="qcode">MP-01→08</td><td>Tổng/bình quân/đơn vị/công đoạn/TT/GT/OT/dự án</td><td>Manpower · Summary + đơn vị</td><td style="text-align:center"><span class="lz l3b">3</span></td><td><span class="qpill qp-ex">Excel tay</span></td></tr>
+      <tr><td class="qcode">MP-09</td><td>Tình trạng gửi báo cáo nhân lực</td><td>Manpower · status</td><td style="text-align:center"><span class="lz l3b">3</span></td><td><span class="qpill qp-part">Form Base → tự có</span></td></tr>
+      <tr><td class="qcode">MP-10/11</td><td>Nhân lực tổng / thầu phụ</td><td>Manpower</td><td style="text-align:center"><span class="lz l3b">3</span></td><td><span class="qpill qp-ex">Excel tay</span></td></tr>
+      <tr><td colspan="5" class="grp">📈 PR · Năng suất (4)</td></tr>
+      <tr><td class="qcode">PR-01→04</td><td>NS theo KL/Equivalent/ngày LV · số ngày LV</td><td>Manpower + Completed</td><td style="text-align:center"><span class="lz l4b">4</span></td><td><span class="qpill qp-ex">tính từ Excel</span></td></tr>
+      <tr><td colspan="5" class="grp">🗓 PT · Kế hoạch sản xuất (14)</td></tr>
+      <tr><td class="qcode">PT-01→03</td><td>Target · Workload · Feasibility</td><td>Production Target Rev.03</td><td style="text-align:center"><span class="lz l2b">2</span></td><td><span class="qpill qp-ex">Excel tay</span></td></tr>
+      <tr><td class="qcode">PT-04→12</td><td>KH đơn vị · tiến độ · daily cut · fab/paint/delivery chart</td><td>Production Target RP</td><td style="text-align:center"><span class="lz l2b">2</span></td><td><span class="qpill qp-ex">Excel tay</span></td></tr>
+      <tr><td class="qcode">PT-13/14</td><td>KH nhân lực · Summary dự án×đơn vị</td><td>Production Target RP</td><td style="text-align:center"><span class="lz l2b">2</span></td><td><span class="qpill qp-ex">Excel tay</span></td></tr>
+      <tr><td colspan="5" class="grp">🎯 PD · Tiến độ dự án (7)</td></tr>
+      <tr><td class="qcode">PD-02</td><td>KL phân giao (WO Issued)</td><td><b>Base · Work Order</b></td><td style="text-align:center"><span class="lz l3b">3</span></td><td><span class="qpill qp-base">trên Base ✓</span></td></tr>
+      <tr><td class="qcode">PD-01/03/04/05</td><td>Tổng quan · hoàn thành · còn lại · % HT theo dự án</td><td>Completed + BOM</td><td style="text-align:center"><span class="lz l4b">4</span></td><td><span class="qpill qp-part">một phần</span></td></tr>
+      <tr><td class="qcode">PD-06/07</td><td>Ngày giao dự kiến/thực tế · hạng mục theo đơn vị</td><td>Production Target RP</td><td style="text-align:center"><span class="lz l2b">2</span></td><td><span class="qpill qp-ex">Excel tay</span></td></tr>
+      <tr><td colspan="5" class="grp">⚙ AD (phần QLDA)</td></tr>
+      <tr><td class="qcode">AD-01/02/03</td><td>Tình trạng & người gửi báo cáo</td><td>Completed/Manpower · status</td><td style="text-align:center"><span class="lz l3b">3</span></td><td><span class="qpill qp-part">Form Base → tự có</span></td></tr>
+      <tr><td class="qcode">AD-04/07</td><td>Hệ số quy đổi · Matrix công đoạn×đơn vị</td><td>Target · Rule / Process</td><td style="text-align:center"><span class="lz l1b">1</span></td><td><span class="qpill qp-part">cấu hình 1 lần</span></td></tr>
+    </tbody>
+  </table></div>
+  <div style="font-size:11px;color:#6b7280;margin-bottom:6px">→ Phần lớn KPI QLDA là Lớp 3 (input thô, Excel tay) hoặc Lớp 4 (tính từ Lớp 3). Số hóa vài input Lớp 3 kéo theo cả cụm Lớp 4 tự tính.</div>
+
+  <!-- Số hóa input gốc -->
+  <div class="q-sh"><div class="n">C</div><div class="t">Kế hoạch số hóa 3 input gốc</div><div class="x">trọng tâm hành động</div></div>
+  <div class="qform">
+    <div class="fh"><div class="fn">A</div><div class="ft">Form Báo cáo sản lượng ngày</div><div class="unlock">Mở khóa: CP 1–18 · PD 3–5</div></div>
+    <div class="fb">
+      <div class="qfcol"><div class="cl">Hiện trạng</div><ul><li>12 đơn vị gửi Excel/email, deadline 10:00</li><li>Gom tay → chốt 17:30 (Completed · 3.Detail)</li><li>Dễ trễ, thiếu, sai định dạng</li></ul></div>
+      <div class="qfcol"><div class="cl">Trường dữ liệu cần</div><div class="qchips"><span class="qchip">Ngày</span><span class="qchip">Đơn vị</span><span class="qchip">Dự án</span><span class="qchip">Công đoạn I–IX</span><span class="qchip">KL Net</span><span class="qchip">Shopout</span><span class="qchip">AMECC/thầu phụ</span></div><div class="cl" style="margin-top:10px">Workflow</div><ul><li>Đơn vị nhập → khóa sau 10:00 → tự tổng hợp</li><li>Áp hệ số (Rule) → Equivalent + %HT tự động</li></ul></div>
+    </div>
+  </div>
+  <div class="qform">
+    <div class="fh"><div class="fn">B</div><div class="ft">Form Báo cáo nhân lực ngày</div><div class="unlock">Mở khóa: MP 1–11 · PR 1–4</div></div>
+    <div class="fb">
+      <div class="qfcol"><div class="cl">Hiện trạng</div><ul><li>19 đơn vị, deadline 10:00 (có đơn vị "NO")</li><li>Manpower · sheet từng đơn vị, gom tay</li><li>Năng suất khó chuẩn (man-day tự khai)</li></ul></div>
+      <div class="qfcol"><div class="cl">Trường dữ liệu cần</div><div class="qchips"><span class="qchip">Ngày</span><span class="qchip">Đơn vị</span><span class="qchip">Tổ nghề</span><span class="qchip">TT/GT</span><span class="qchip">OT ca1/ca2</span><span class="qchip">Dự án (man-hours)</span></div><div class="cl" style="margin-top:10px">Workflow</div><ul><li>Nhập tại đơn vị → kiểm soát đúng giờ (MP-09/AD-02)</li><li>Ghép Completed → năng suất tự tính (PR)</li></ul></div>
+    </div>
+  </div>
+  <div class="qform">
+    <div class="fh"><div class="fn">C</div><div class="ft">Kế hoạch sản xuất ngày/tuần</div><div class="unlock">Mở khóa: PT 1–14 · PD 1/6</div></div>
+    <div class="fb">
+      <div class="qfcol"><div class="cl">Hiện trạng</div><ul><li>Planning lập Excel (Target RP · Daily/Weekly/Chart)</li><li>Đã có "phê duyệt tiến độ"; plan ngày/tuần chưa số hóa</li></ul></div>
+      <div class="qfcol"><div class="cl">Trường dữ liệu cần</div><div class="qchips"><span class="qchip">Dự án/Shipment</span><span class="qchip">Đơn vị</span><span class="qchip">Công đoạn</span><span class="qchip">KL kế hoạch</span><span class="qchip">Ngày BĐ/KT</span><span class="qchip">Target/Workload/Feasibility</span></div><div class="cl" style="margin-top:10px">Workflow</div><ul><li>Lập KH trên Base → so Plan vs Actual (Form A/B) → %HT</li></ul></div>
+    </div>
+  </div>
+
+  <!-- Lộ trình -->
+  <div class="q-sh"><div class="n">D</div><div class="t">Lộ trình ưu tiên</div><div class="x">làm ít, mở nhiều KPI</div></div>
+  <div class="road">
+    <div class="rstep q"><div class="sn">BƯỚC 0 · QUICK WIN</div><div class="stt">Khai thác Work Order đã có trên Base</div><div class="sd">PD-02 lấy ngay, không qua Excel. Case chứng minh "Base → thẳng dashboard".</div><div class="sk"><span class="qpill qp-base">PD-02 chạy ngay</span></div></div>
+    <div class="rstep"><div class="sn">BƯỚC 1 · TÁC ĐỘNG LỚN NHẤT</div><div class="stt">Form Báo cáo sản lượng ngày</div><div class="sd">Mở cụm CP 18 KPI + kéo theo PD 3–5.</div><div class="sk"><span class="qpill qp-part">CP 1–18 · PD 3–5</span></div></div>
+    <div class="rstep"><div class="sn">BƯỚC 2</div><div class="stt">Form Báo cáo nhân lực ngày</div><div class="sd">Mở MP 11 KPI + PR 4 (năng suất tự tính khi ghép sản lượng).</div><div class="sk"><span class="qpill qp-part">MP 1–11 · PR 1–4</span></div></div>
+    <div class="rstep"><div class="sn">BƯỚC 3</div><div class="stt">Kế hoạch ngày/tuần trên Base</div><div class="sd">Plan trên Base → so Actual → PT 14 + %HT (PD-01/05).</div><div class="sk"><span class="qpill qp-part">PT 1–14 · PD-01/05</span></div></div>
+    <div class="rstep"><div class="sn">SONG SONG · NỀN TẢNG</div><div class="stt">Master data + hệ số quy đổi (Rule)</div><div class="sd">Chuẩn hóa mã + hệ số Cut15/BH10/Fab45/Trial10 → engine tự tính Lớp 4.</div><div class="sk"><span class="qpill qp-part">AD-04/07 · cụm Lớp 4</span></div></div>
+  </div>
+
+  <!-- Talking points -->
+  <div class="q-sh"><div class="n">E</div><div class="t">Talking points khi gặp khách</div></div>
+  <div class="qtalk"><div class="tt">1. Điểm mạnh: đã số hóa các cửa phê duyệt</div><div class="td">Dự toán, tiến độ, work order đã lên Base — nền quản trị tốt.</div></div>
+  <div class="qtalk"><div class="tt">2. Khoảng trống thật ở input gốc</div><div class="td">~50+/59 KPI phụ thuộc Excel tay — mất người, mất thời gian, dễ sai.</div></div>
+  <div class="qtalk"><div class="tt">3. Chốt phạm vi: 2 form gốc</div><div class="td">Form sản lượng + nhân lực ngày gỡ phần lớn dashboard QLDA. Hỏi khách: đổi thói quen nhập tại đơn vị hay giữ Excel + import giai đoạn đầu?</div></div>
+  <div class="qtalk"><div class="tt">4. Dùng Work Order làm ví dụ "chạy thật"</div><div class="td">Cho khách thấy PD-02 chảy thẳng từ Base → báo cáo trước khi mở rộng.</div></div>
+  <div class="qtalk"><div class="tt">5. Xác nhận hệ số quy đổi & cut-off</div><div class="td">Chốt bộ hệ số (Rule) và giờ chốt 17:30 để engine tính Equivalent/%HT đúng chuẩn khách.</div></div>
+</div><!-- /panel-qlda -->
+</div><!-- /page -->
+
+<script>
+/* ── CONNECTOR ARROWS via SVG overlay ── */
+function getR(id){
+  const el=document.getElementById(id);if(!el)return null;
+  const gr=document.getElementById('mgrid').getBoundingClientRect();
+  const r=el.getBoundingClientRect();
+  return{cx:r.left-gr.left+r.width/2,cy:r.top-gr.top+r.height/2,rx:r.left-gr.left+r.width,lx:r.left-gr.left};
+}
+const DOTS=[];
+function conn(svg,x1,y1,x2,y2,color,dur,delay){
+  const ns='http://www.w3.org/2000/svg';const mx=(x1+x2)/2;
+  const d=`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',color);
+  path.setAttribute('stroke-width','1.8');path.setAttribute('opacity','0.7');path.setAttribute('marker-end','url(#ah)');
+  svg.appendChild(path);
+  const dot=document.createElementNS(ns,'circle');
+  dot.setAttribute('r','3.5');dot.setAttribute('fill',color);dot.setAttribute('opacity','0');
+  svg.appendChild(dot);
+  DOTS.push({dot,path,dur:dur*1000,delay:delay*1000,start:null});
+}
+function connLabel(svg,x,y,text,color){
+  const ns='http://www.w3.org/2000/svg';
+  const tx=document.createElementNS(ns,'text');
+  tx.setAttribute('x',x);tx.setAttribute('y',y);tx.setAttribute('text-anchor','middle');
+  tx.setAttribute('font-size','8.5');tx.setAttribute('fill',color);tx.setAttribute('font-weight','700');
+  tx.setAttribute('font-family','Be Vietnam Pro,sans-serif');tx.textContent=text;svg.appendChild(tx);
+}
+function animDots(ts){
+  DOTS.forEach(d=>{
+    if(d.start===null){if(ts<d.delay){d.dot.setAttribute('opacity','0');return;}d.start=ts-d.delay;}
+    const elapsed=(ts-d.start)%d.dur;const t=elapsed/d.dur;
+    const len=d.path.getTotalLength();const pt=d.path.getPointAtLength(t*len);
+    d.dot.setAttribute('cx',pt.x);d.dot.setAttribute('cy',pt.y);
+    d.dot.setAttribute('opacity',t<0.05||t>0.95?'0':'1');
+  });
+  requestAnimationFrame(animDots);
+}
+function drawConnectors(){
+  const svg=document.getElementById('overlay');
+  while(svg.children.length>1)svg.removeChild(svg.lastChild);
+  DOTS.length=0;
+  const gr=document.getElementById('mgrid');
+  svg.setAttribute('width',gr.offsetWidth);svg.setAttribute('height',gr.offsetHeight);
+  const lk=getR('b-lake'),dwh=getR('b-dwh');
+  if(!lk||!dwh)return;
+  /* sources → Data Lake */
+  [['s-erp',0],['s-base',0.4],['s-onedrive',0.8]].forEach(([id,dl])=>{
+    const s=getR(id);if(!s)return;conn(svg,s.rx,s.cy,lk.lx,lk.cy,'#d4940a',2.2,dl);
+  });
+  /* DWH → Marts */
+  const marts=[['b-mart1',0],['b-mart2',0.4],['b-mart3',0.8],['b-mart4',1.2]];
+  marts.forEach(([id,dl])=>{const m=getR(id);if(!m)return;conn(svg,dwh.rx,dwh.cy,m.lx,m.cy,'#7c5cfc',2.3,dl);});
+  const m0=getR('b-mart1'),m3=getR('b-mart4');
+  if(m0&&m3){const lx=(dwh.rx+m0.lx)/2,ly=(m0.cy+m3.cy)/2;connLabel(svg,lx,ly-6,'Data pipeline 2','#7c5cfc');connLabel(svg,lx,ly+6,'Engine KPI','#a080e8');}
+  /* Marts → Report groups */
+  const tg=[['u-r1',0],['u-r6',0.35],['u-r10',0.7],['u-r13',1.05]];
+  marts.forEach(([mid],i)=>{const m=getR(mid),ag=getR(tg[i]&&tg[i][0]);if(!m||!ag)return;conn(svg,m.rx,m.cy,ag.lx,ag.cy,'#2dc98a',2.1,i*0.35);});
+  requestAnimationFrame(animDots);
+}
+window.addEventListener('load',()=>setTimeout(drawConnectors,300));
+window.addEventListener('resize',()=>{DOTS.length=0;drawConnectors();});
+
+/* ── DATA & PICK ── */
+const D={
+  erp:{badge:'Số hóa · ERP',name:'ERP Sản xuất',tech:'ERP sản xuất nội bộ · Batch / API',role:['Hệ thống nghiệp vụ lõi: đơn hàng, kế hoạch, vận hành sản xuất','Nguồn số liệu sản lượng cho Ban lãnh đạo'],flow:['ERP → Data pipeline 1 → Data Lake'],note:['Cần tài liệu API của phần mềm (Q5 khảo sát)']},
+  base:{badge:'Số hóa · Base',name:'Nền tảng Base',tech:'Work+ · Workflow/Service · Base Message',role:['Số hóa quy trình, phân việc, phê duyệt','Workflow/Service: tiến độ thiết kế real-time','Base Message: kênh cảnh báo nghiệp vụ'],flow:['Webhook realtime → pipeline 1 → Lake'],note:['IT Mr. Lâm phụ trách Work+']},
+  onedrive:{badge:'Số hóa · OneDrive',name:'OneDrive — Excel báo cáo & Vật tư',tech:'Production Target · Completed Weight · Manpower · Material Control',role:['5 file Excel hiện hành: kế hoạch, KL hoàn thành, nhân lực','Material Control List: BOM, PO, MPR, tồn kho (M270→Now)'],flow:['OneDrive → ETL → Data Lake → Warehouse'],note:['Mr. Sơn phụ trách bảng vật tư · chốt 17:30 hàng ngày — sẽ tự động hóa']},
+  lake:{badge:'Lưu trữ · Data Lake',name:'Data Lake — Dữ liệu thô',tech:'Lưu nguyên bản · immutable',role:['Lưu toàn bộ 5 file nguồn ở dạng gốc','Không chỉnh sửa — phục vụ truy vết'],flow:['Pipeline 1 ghi append-only','ETL sang Warehouse'],note:['Vận hành trên hạ tầng Server + Cloud của AMECC']},
+  dwh:{badge:'Lưu trữ · Warehouse',name:'Data Warehouse — Kho chuẩn hóa',tech:'SQL · 76 KPI / 7 nhóm',role:['Chuẩn hóa mã dự án, đơn vị, công đoạn','Một nguồn sự thật cho mọi báo cáo','Lũy kế tuần (W1–W18) và tháng'],flow:['ETL từ Lake → DWH','Engine build 4 data marts → cột phân phối'],note:['Phân quyền theo phòng ban']},
+  mon:{badge:'Giám sát',name:'Giám sát dữ liệu',tech:'Kiểm tra độ tươi & đầy đủ',role:['Đơn vị nào chưa gửi báo cáo (deadline 10:00 / 17:30)','Phát hiện dữ liệu thiếu / trễ'],flow:['Quét trạng thái → cảnh báo Mail/Base'],note:['19 đơn vị gửi báo cáo nhân lực · 12 đơn vị sản lượng']},
+  mail:{badge:'Giám sát',name:'Mail alerting',tech:'Email · SMTP',role:['Digest sáng tổng hợp tình hình','Cảnh báo kỹ thuật khi hệ thống lỗi'],flow:['Giám sát → Mail'],note:['Dành cho IT & quản trị hệ thống']},
+  basealert:{badge:'Giám sát',name:'Base Message alerting',tech:'Base Message webhook',role:['Cảnh báo nghiệp vụ chính','Delay tiến độ · Shortage vật tư · đơn vị chưa gửi BC'],flow:['Pipeline 3 → Base → đúng người phụ trách'],note:['PIC: Mr. Thái · Sơn · Tiệp · Việt · Phú · Tuyên · Ms. Quy · Mr. Hoàng']},
+  backlog:{badge:'Giám sát',name:'Backlog / Retry queue',tech:'Hàng đợi xử lý lại',role:['Lưu job lỗi để chạy lại','Ghi log sự cố pipeline'],flow:['Job lỗi → retry → nếu vẫn lỗi → cảnh báo'],note:['Buffer trung gian đảm bảo không mất dữ liệu']},
+  pbialert:{badge:'Giám sát',name:'Report alerting',tech:'Power BI · luật ngưỡng',role:['Cảnh báo khi KPI vượt ngưỡng','% hoàn thành < target · Shortage > 0 · Delay'],flow:['Power BI rule → push notification'],note:['Cần Power BI Pro']},
+  mart_pm:{badge:'Phân phối · Mart 1',name:'Mart 1 — QLDA (Sản lượng & Tiến độ)',tech:'39 KPI · refresh/giờ',role:['Sản lượng 9 công đoạn (CP-01→18)','Kế hoạch & workload (PT-01→14)','Tiến độ, % hoàn thành (PD-01→07)'],flow:['DWH → Engine → báo cáo nhóm QLDA'],note:['Nguồn: Production Target + Completed Weight']},
+  mart_buy:{badge:'Phân phối · Mart 2',name:'Mart 2 — Mua hàng (Vật tư)',tech:'15 KPI · refresh/giờ',role:['BOM vs PO vs MPR vs tồn kho','Shortage, Hold, tình trạng giao hàng'],flow:['Material Control → Engine → báo cáo mua hàng'],note:['Cảnh báo thiếu vật tư gây delay']},
+  mart_hr:{badge:'Phân phối · Mart 3',name:'Mart 3 — Nhân sự (Nhân lực & Năng suất)',tech:'17 KPI · refresh daily',role:['Nhân lực ngày/tháng theo đơn vị & công đoạn (MP)','Năng suất Tấn/người/tháng (PR)'],flow:['Manpower Report → Engine → báo cáo nhân sự'],note:['Trực tiếp/gián tiếp · thầu phụ · OT ca1/ca2']},
+  mart_de:{badge:'Phân phối · Mart 4',name:'Mart 4 — Thiết kế & Điều hành',tech:'Tổng hợp · refresh daily',role:['Tiến độ thiết kế DEC, Shop DWG','Tổng hợp KPI cho dashboard lãnh đạo'],flow:['Base Workflow + DWH → Engine → dashboard'],note:['Phục vụ Ban lãnh đạo & phòng DEC/PDM']},
+  r1:{badge:'CP · Ban QLDA',name:'Khối lượng & Hoàn thành (18 KPI)',tech:'Completed Weight 2026 · Production Target',role:['KL hoàn thành 9 công đoạn: CP/CUT/BH/FAB/Paint/Galv/INS/Pack/DEL/ERC','% hoàn thành vs Target / Workload / Feasibility','KL lũy kế tuần W1–W18 và tháng Jan–Dec · Shopout nội bộ'],flow:['Mart 1 → dashboard sản lượng','Góc nhìn: thời gian · đơn vị · giai đoạn · dự án'],note:['Target T4: CUT 6,284T · FAB 6,800T · DEL 56T']},
+  r2:{badge:'PT · Ban QLDA',name:'Kế hoạch sản xuất (14 KPI)',tech:'Production Target Rev.03 + RP',role:['Mục tiêu KL tháng & workload quy đổi theo đơn vị','Kế hoạch pha cắt / gia công / sơn / giao hàng theo dự án','Phân giao sản lượng từng đơn vị: FAC1/2/3, AMC1/2, AMD...'],flow:['Mart 1 → dashboard kế hoạch','Biểu đồ Gantt · kế hoạch cắt theo ngày'],note:['Feasibility Weight = sau xem xét nhân lực, vật tư, thiết bị']},
+  r3:{badge:'MP · Ban QLDA',name:'Nhân lực (13 KPI)',tech:'Manpower Report 2026',role:['Tổng nhân lực ngày: TT + GT · theo đơn vị & công đoạn','Trực tiếp (Fitter/Welder/Helper) · Gián tiếp · Thầu phụ','Overtime Ca1 & Ca2 · man-hours theo dự án'],flow:['Mart 3 → dashboard nhân lực','Theo dõi 19 đơn vị · deadline gửi 10:00'],note:['Đỉnh T3 ~1.550 người/ngày · T4 bình quân 662 người']},
+  r4:{badge:'PR · Ban QLDA',name:'Năng suất (4 KPI)',tech:'Manpower + Completed Weight',role:['Tấn/người/tháng theo KL thực hiện & Equivalent Weight','Tấn/người/ngày — so sánh tháng dài/ngắn','Số ngày làm việc trong tháng (trừ CN, lễ)'],flow:['Mart 3 → dashboard năng suất'],note:['Lịch sử: 3.62 – 6.87 T/người/tháng · Hệ số: Cut 15% · FAB 45%']},
+  r5:{badge:'PD · Ban QLDA',name:'Tiến độ dự án (7 KPI)',tech:'Production Target RP + Completed Weight',role:['% hoàn thành từng dự án: Total Completed / BOM × 100','KL còn lại (Remain) = BOM − Total Completed','Planned vs Actual Delivery Date · Delay vs On-track'],flow:['Mart 1 → dashboard tiến độ','70+ dự án · theo Shipment / Package / Lot'],note:['⚠ Cảnh báo Delay tự động qua Base Message']},
+  r6:{badge:'V6 · Mua hàng',name:'Góc nhìn theo Loại vật tư & Mã chi phí',tech:'Mart 2 — C4 → C11 · MMS/ACS/PFM/WDM',role:['Nhóm vật tư: Main Material, Fitting/Bolt, Paint, Consumable, Packing, Logistics','Kiểm soát ngân sách mua hàng theo từng loại'],flow:['Mart 2 → dashboard mua hàng'],note:['C4 Main Material · C5 Fitting · C6 Paint · C8 Packing · C11 Logistics']},
+  r7:{badge:'V7 · Mua hàng',name:'Góc nhìn theo Tình trạng giao hàng',tech:'Mart 2 — Done / Ongoing / Delay / Input',role:['Vòng đời vật tư: đặt hàng → nghiệm thu','Phát hiện sớm Delay gây gián đoạn SX','Nghiệm thu: ACC / HOLD / REJ'],flow:['Mart 2 → dashboard tình trạng VT'],note:['Màu cảnh báo cho Delay và HOLD']},
+  r8:{badge:'V8 · Mua hàng',name:'Góc nhìn theo Người phụ trách (PIC)',tech:'Mart 2 — phân theo cán bộ',role:['Phân bổ workload từng cán bộ mua hàng','Đánh giá hiệu suất cá nhân'],flow:['Mart 2 → dashboard PIC'],note:['Mr. Thái · Sơn · Tiệp · Việt · Phú · Tuyên · Ms. Quy · Mr. Hoàng']},
+  r9:{badge:'V9 · Mua hàng',name:'Góc nhìn theo Tỷ lệ BOM / PO / Tồn kho',tech:'Mart 2 — gap analysis',role:['Gap: BOM thiết kế vs hợp đồng PO vs yêu cầu MPR vs tồn kho','Cảnh báo Shortage = BOM − Stock − Purchased','75 chủng loại vật tư · 70+ dự án'],flow:['Mart 2 → dashboard gap vật tư'],note:['⚠ Chỉ số Shortage cảnh báo trực tiếp tới sản xuất']},
+  r10:{badge:'V10 · Nhân sự',name:'Góc nhìn theo Đơn vị & Công đoạn',tech:'Mart 3 — người/ngày · man-hours',role:['Nhân lực theo từng phân xưởng hàng ngày','Phân bổ theo 9 công đoạn sản xuất'],flow:['Mart 3 → dashboard nhân lực'],note:['19 đơn vị · deadline gửi 10:00 hàng ngày']},
+  r11:{badge:'V11 · Nhân sự',name:'Góc nhìn TT / GT / Thầu phụ / OT',tech:'Mart 3 — phân loại lao động',role:['Trực tiếp: Fitter, Welder, Helper, Cutter, Forman','Gián tiếp: quản lý, kỹ thuật, hành chính','Thầu phụ theo dõi riêng · Overtime Ca1 & Ca2'],flow:['Mart 3 → dashboard phân loại NL'],note:['Đỉnh T3 ~1.550 người/ngày']},
+  r12:{badge:'V12 · Nhân sự',name:'Góc nhìn Năng suất Tấn/người/tháng',tech:'Mart 3 — Performed & Equivalent Weight',role:['Năng suất theo KL thực hiện','Năng suất theo Equivalent Weight (quy đổi độ phức tạp)','Theo ngày làm việc — so sánh tháng dài/ngắn'],flow:['Mart 3 → dashboard năng suất'],note:['Hệ số quy đổi: Cut 15% · BH 10% · FAB 45% · Trial 10%']},
+  r13:{badge:'V13 · Thiết kế',name:'Góc nhìn Tiến độ DEC (HC / CHC)',tech:'Mart 4 — Base Workflow real-time',role:['Trạng thái từng item: Hoàn chỉnh / Chưa hoàn chỉnh','KL thực hiện vs kế hoạch thiết kế','Man-hours triển khai theo dự án / nhân sự'],flow:['Base Workflow → Mart 4 → dashboard thiết kế'],note:['Shop DWG + Cutting Plan là đầu nguồn dây chuyền']},
+  r14:{badge:'V14 · Thiết kế',name:'Góc nhìn Ma trận dự án × công đoạn',tech:'Mart 4 — 12 công đoạn × 16 đơn vị',role:['% hoàn thành từng ô dự án × công đoạn','Nhìn toàn cảnh tiến độ nhà máy'],flow:['DWH → Mart 4 → ma trận tổng hợp'],note:['Bản đồ điều hành toàn nhà máy']},
+  r15:{badge:'V15 · Điều hành',name:'Dashboard Tổng quan Lãnh đạo',tech:'Mart 4 — tổng hợp 4 phòng ban',role:['Biểu đồ tích lũy real-time (digital book)','KPI chính: sản lượng · nhân lực · vật tư · tiến độ','Cảnh báo Delay / Shortage nổi bật'],flow:['Mart 4 → Base + Power BI → Ban lãnh đạo'],note:['Xem hàng ngày (Q3 khảo sát)']}
+};
+
+let cur=null;
+function pick(id){
+  document.querySelectorAll('.bx,.sbox,.uc-item,.src-card,.rpt-card').forEach(e=>e.classList.remove('active'));
+  const dr=document.getElementById('drawer');
+  if(cur===id){cur=null;dr.style.display='none';return;}
+  cur=id;
+  ['b-'+id,'s-'+id,'u-'+id].forEach(k=>{const el=document.getElementById(k);if(el)el.classList.add('active');});
+  const marts={mart_pm:'b-mart1',mart_buy:'b-mart2',mart_hr:'b-mart3',mart_de:'b-mart4'};
+  if(marts[id]){const el=document.getElementById(marts[id]);if(el)el.classList.add('active');}
+  const a=D[id];if(!a)return;
+  document.getElementById('db').textContent=a.badge||'';
+  document.getElementById('dn').textContent=a.name;
+  document.getElementById('dt').textContent=a.tech;
+  const cols=[{l:'Vai trò',r:a.role||[]},{l:'Dòng chảy dữ liệu',r:a.flow||[]},{l:'Lưu ý',r:a.note||[]}];
+  document.getElementById('dd').innerHTML=cols.map(c=>`
+    <div><div class="dlbl">${c.l}</div>
+    ${c.r.map(r=>`<div class="drow"><div class="ddot"></div><div class="dtext">${r}</div></div>`).join('')}
+    </div>`).join('');
+  dr.style.display='block';dr.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function close_(){cur=null;document.getElementById('drawer').style.display='none';document.querySelectorAll('.bx,.sbox,.uc-item,.src-card,.rpt-card').forEach(e=>e.classList.remove('active'));}
+
+function showTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='diagram'){DOTS.length=0;setTimeout(drawConnectors,50);}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
